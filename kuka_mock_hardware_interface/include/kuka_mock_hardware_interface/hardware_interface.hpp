@@ -67,7 +67,7 @@ protected:
   struct RobotState
   {
     double tracking_performance_ = 1;
-    // Enum values represented with doubles (as all interfaces are doubles)
+    // Enum values stored as doubles, the interface value type
     double session_state_ = 0;
     double connection_quality_ = 0;
     double command_mode_ = 0;

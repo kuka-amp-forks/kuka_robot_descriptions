@@ -112,6 +112,7 @@ CallbackReturn KukaMockHardwareInterface::on_deactivate(const rclcpp_lifecycle::
 std::vector<hardware_interface::StateInterface::ConstSharedPtr>
 KukaMockHardwareInterface::on_export_state_interfaces()
 {
+  exported_states_.clear();
   auto state_interfaces = mock_components::GenericSystem::on_export_state_interfaces();
 
   const auto fri_state_prefix = interface_prefix_ + hardware_interface::FRI_STATE_PREFIX;
@@ -163,6 +164,7 @@ KukaMockHardwareInterface::on_export_state_interfaces()
 std::vector<hardware_interface::CommandInterface::SharedPtr>
 KukaMockHardwareInterface::on_export_command_interfaces()
 {
+  exported_commands_.clear();
   auto command_interfaces = mock_components::GenericSystem::on_export_command_interfaces();
 
   const auto config_prefix = interface_prefix_ + hardware_interface::CONFIG_PREFIX;
