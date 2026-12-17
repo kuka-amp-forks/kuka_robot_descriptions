@@ -1,0 +1,83 @@
+load("@rosdistro//ament:defs.bzl", "ament_index")
+load("@rosdistro//cc:defs.bzl", "collect_transitive_dynamic_deps")
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_shared_library", "cc_test")
+
+package(
+    default_applicable_licenses = ["//:license"],
+    default_visibility = ["//visibility:public"],
+)
+
+# Shared-library label -> its cc_library (static) half, as the registry's own
+# overlays key their DEPENDENCIES dicts.
+DEPS = {
+    "@hardware_interface//:hardware_interface": "@hardware_interface//:hardware_interface_library",
+    "@hardware_interface//:mock_components": "@hardware_interface//:mock_components_library",
+    "@pluginlib//:pluginlib": "@pluginlib//:pluginlib_library",
+    "@rclcpp//:rclcpp": "@rclcpp//:rclcpp_library",
+}
+
+cc_library(
+    name = "kuka_mock_hardware_interface_library",
+    srcs = ["src/hardware_interface.cpp"],
+    hdrs = glob(["include/kuka_mock_hardware_interface/*.hpp", "include/kuka_mock_hardware_interface/*.h"]),
+    copts = ["-std=c++17"],
+    includes = ["include"],
+    local_defines = [
+        "KUKA_MOCK_HARDWARE_INTERFACE_BUILDING_LIBRARY",
+        "PLUGINLIB__DISABLE_BOOST_FUNCTIONS",
+    ],
+    deps = DEPS.values(),
+)
+
+cc_shared_library(
+    name = "kuka_mock_hardware_interface",
+    dynamic_deps = DEPS.keys(),
+    exports_filter = [":kuka_mock_hardware_interface_library"],
+    shared_lib_name = "libkuka_mock_hardware_interface.so",
+    user_link_flags = ["-Wl,-rpath,$ORIGIN"],
+    deps = [":kuka_mock_hardware_interface_library"],
+)
+
+# hardware_interface::SystemInterface, loaded by pluginlib's dlopen, not by
+# Bazel label.
+ament_index(
+    name = "ament_index",
+    data_strip_prefix = package_name(),
+    export_name = "kuka_mock_hardware_interface",
+    libraries = [":kuka_mock_hardware_interface"],
+    package_xml = "package.xml",
+    plugin_category = "hardware_interface",
+    plugins = ["hardware_interface.xml"],
+)
+
+PLUGIN_LOADING_DEPS = {
+    "@hardware_interface//:hardware_interface": "@hardware_interface//:hardware_interface_library",
+    "@pluginlib//:pluginlib": "@pluginlib//:pluginlib_library",
+}
+
+collect_transitive_dynamic_deps(
+    name = "plugin_loading_transitive_dynamic_deps",
+    testonly = True,
+    dynamic_deps = PLUGIN_LOADING_DEPS.keys(),
+)
+
+# hardware_interface's own ament_index bundles test:test_hardware_components,
+# whose shared library resolves to a different config than the one DEPS above
+# already pulls in and collides with it at link time. pluginlib only needs the
+# "hardware_interface" package's own resource-index marker, so this registers
+# just that, not the library bundle.
+ament_index(
+    name = "hardware_interface_package_marker",
+    export_name = "hardware_interface",
+    package_xml = "@hardware_interface//:package.xml",
+)
+
+cc_test(
+    name = "test_plugin_loading",
+    size = "small",
+    srcs = ["test/test_plugin_loading.cpp"],
+    copts = ["-std=c++17"],
+    data = [":ament_index", ":hardware_interface_package_marker"],
+    deps = PLUGIN_LOADING_DEPS.values() + ["@googletest//:gtest_main"],
+    dynamic_deps = [":plugin_loading_transitive_dynamic_deps"],
+)

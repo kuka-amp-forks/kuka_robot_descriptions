@@ -1,0 +1,20 @@
+load("@rosdistro//ament:defs.bzl", "ament_index")
+
+package(
+    default_applicable_licenses = ["//:license"],
+    default_visibility = ["//visibility:public"],
+)
+
+# common_materials.xacro and friends: xacro:include'd by other support
+# packages' link/joint macros, found at run time through $(find kuka_resources).
+ament_index(
+    name = "ament_index",
+    data = glob([
+        "urdf/**",
+        "config/**",
+        "srdf/**",
+    ]),
+    data_strip_prefix = package_name(),
+    export_name = "kuka_resources",
+    package_xml = "package.xml",
+)

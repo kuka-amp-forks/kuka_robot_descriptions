@@ -1,0 +1,22 @@
+load("@rosdistro//ament:defs.bzl", "ament_index")
+
+package(
+    default_applicable_licenses = ["//:license"],
+    default_visibility = ["//visibility:public"],
+)
+
+# URDF/xacro and meshes for the LBR iisy family (r760, r930, r1300). Found at
+# run time through $(find kuka_lbr_iisy_support); lbr_iisy*_macro.xacro
+# includes kuka_resources' common_materials.xacro the same way.
+ament_index(
+    name = "ament_index",
+    data = glob([
+        "urdf/**",
+        "meshes/**",
+        "config/**",
+    ]),
+    data_strip_prefix = package_name(),
+    export_name = "kuka_lbr_iisy_support",
+    package_xml = "package.xml",
+    deps = ["//kuka_resources:ament_index"],
+)
