@@ -31,6 +31,8 @@ repos:
       - id: mixed-line-ending
       - id: trailing-whitespace
         exclude_types: [rst]
+        # The patch's trailing space is a blank context line it deletes, not stray whitespace.
+        exclude: patches/rosdistro_lean_ament_package\.patch$
       - id: fix-byte-order-marker
 
 
@@ -144,7 +146,7 @@ repos:
     hooks:
       - id: codespell
         args: ['--write-changes', '-L', 'linz']
-        exclude: CHANGELOG\.rst|\.(svg|pyc)$
+        exclude: CHANGELOG\.rst|\.(svg|pyc)$|MODULE\.bazel\.lock$
 
   # xml linter
   - repo: https://github.com/lsst-ts/pre-commit-xmllint

@@ -1,0 +1,30 @@
+name: Bazel
+
+# Data-only packages (URDF, xacro, meshes): nothing for `bazel test` to run,
+# so this is a build gate only.
+
+on:
+  push:
+    branches: [amp/lyrical]
+  pull_request:
+    branches: [amp/lyrical]
+  workflow_dispatch:
+
+concurrency:
+  group: bazel-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Bazel / build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - uses: bazelbuild/setup-bazelisk@8993f2e6805aac5a041b31bd7b38c8ba4ed0aab0 # v3.0.0
+
+      - name: Build
+        run: bazel build //...
